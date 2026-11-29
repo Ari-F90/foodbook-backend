@@ -20,15 +20,15 @@ import lombok.NoArgsConstructor;
 @EqualsAndHashCode(of = "idCategoria")
 @Builder
 @Entity
-@Table(name="CATEGORIAS")
-public class Categoria implements Serializable{
+@Table(name = "CATEGORIAS")
+public class Categoria implements Serializable {
 
 	private static final long serialVersionUID = 1L;
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name="ID_CATEGORIA")
+	@Column(name = "ID_CATEGORIA")
 	private Long idCategoria;
-	
+
 	private String nombre;
 }

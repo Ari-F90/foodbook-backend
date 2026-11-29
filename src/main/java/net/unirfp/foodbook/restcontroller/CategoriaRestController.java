@@ -22,7 +22,7 @@ public class CategoriaRestController {
 	}
 	
 	@GetMapping
-	public List<Categoria> todas(){
+	public List<Categoria> buscarCategorias(){
 		return categoriaService.buscarCategorias();
 	}
 	
