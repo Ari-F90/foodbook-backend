@@ -20,7 +20,4 @@ private TipoCocinaRepository tipoCocinaRepository;
 	public List<TipoCocina> buscarTiposCocina() {
 		return this.tipoCocinaRepository.findAll();
 	}
-	
-	
-
 }
