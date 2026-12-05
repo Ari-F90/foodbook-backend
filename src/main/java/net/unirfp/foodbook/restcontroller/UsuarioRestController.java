@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import net.unirfp.foodbook.modelo.dto.UsuarioDto;
-import net.unirfp.foodbook.modelo.entidades.Usuario;
 import net.unirfp.foodbook.modelo.service.UsuarioService;
 
 @RestController
@@ -27,16 +26,14 @@ public class UsuarioRestController {
 
 	@GetMapping
 	public ResponseEntity<List<UsuarioDto>> buscarUsuarios() {
-		List<UsuarioDto> usuarios = usuarioService.buscarUsuarios().stream()
-				.map(usuario -> UsuarioDto.convertA(usuario)).toList();
+		List<UsuarioDto> usuarios = usuarioService.buscarUsuarios();
 		return new ResponseEntity<List<UsuarioDto>>(usuarios, HttpStatusCode.valueOf(200));
 	}
 
 	@GetMapping("/{idUsuario}")
 	public ResponseEntity<?> buscarUsuario(@PathVariable Long idUsuario) {
-		Usuario usuario = this.usuarioService.buscarUsuario(idUsuario);
-		if (usuario != null) {
-			UsuarioDto usuarioDto = UsuarioDto.convertA(usuario);
+		UsuarioDto usuarioDto = this.usuarioService.buscarUsuario(idUsuario);
+		if (usuarioDto != null) {
 			return new ResponseEntity<UsuarioDto>(usuarioDto, HttpStatusCode.valueOf(200));
 		}
 		return new ResponseEntity<String>("No existe el usuario", HttpStatusCode.valueOf(404));

@@ -3,16 +3,25 @@ package net.unirfp.foodbook.modelo.service;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import net.unirfp.foodbook.restcontroller.CategoriaRestController;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
 
 import lombok.extern.slf4j.Slf4j;
+import net.unirfp.foodbook.modelo.dto.IngredienteFormDto;
+import net.unirfp.foodbook.modelo.dto.PlatoDto;
 import net.unirfp.foodbook.modelo.dto.PlatoFormDto;
 import net.unirfp.foodbook.modelo.entidades.Categoria;
+import net.unirfp.foodbook.modelo.entidades.Ingrediente;
 import net.unirfp.foodbook.modelo.entidades.Plato;
+import net.unirfp.foodbook.modelo.entidades.PlatoIngrediente;
+import net.unirfp.foodbook.modelo.entidades.PlatoIngredienteId;
 import net.unirfp.foodbook.modelo.entidades.TipoCocina;
 import net.unirfp.foodbook.modelo.entidades.Usuario;
 import net.unirfp.foodbook.modelo.repository.CategoriaRepository;
+import net.unirfp.foodbook.modelo.repository.IngredienteRepository;
 import net.unirfp.foodbook.modelo.repository.PlatoRepository;
 import net.unirfp.foodbook.modelo.repository.TipoCocinaRepository;
 import net.unirfp.foodbook.modelo.repository.UsuarioRepository;
@@ -21,49 +30,64 @@ import net.unirfp.foodbook.modelo.repository.UsuarioRepository;
 @Service
 public class PlatoServiceImpl implements PlatoService {
 
-	private final CategoriaRestController categoriaRestController;
 	private PlatoRepository platoRepository;
 	private CategoriaRepository categoriaRepository;
+	private IngredienteRepository ingredienteRepository;
 	private TipoCocinaRepository tipoCocinaRepository;
 	private UsuarioRepository usuarioRepository;
 
-	public PlatoServiceImpl(PlatoRepository platoRepository, CategoriaRepository categoriaRepository,
-			TipoCocinaRepository tipoCocinaRepository, UsuarioRepository usuarioRepository,
-			CategoriaRestController categoriaRestController) {
+	public PlatoServiceImpl(PlatoRepository platoRepository, CategoriaRepository categoriaRepository, IngredienteRepository ingredienteRepository,
+			TipoCocinaRepository tipoCocinaRepository, UsuarioRepository usuarioRepository) {
 		this.platoRepository = platoRepository;
 		this.categoriaRepository = categoriaRepository;
+		this.ingredienteRepository = ingredienteRepository;
 		this.tipoCocinaRepository = tipoCocinaRepository;
 		this.usuarioRepository = usuarioRepository;
-		this.categoriaRestController = categoriaRestController;
 	}
 
 	@Override
-	public List<Plato> buscarPlatos() {
-		return this.platoRepository.findAll();
+	public List<PlatoDto> buscarPlatos() {
+		return this.platoRepository.findAll().stream().map(plato -> PlatoDto.convertA(plato)).toList();
 	}
 
 	@Override
-	public Plato buscarPlato(Long idPlato) {
-		return this.platoRepository.findById(idPlato).orElse(null);
+	public PlatoDto buscarPlato(Long idPlato) {
+		return this.platoRepository.findById(idPlato).map(plato -> PlatoDto.convertA(plato)).orElse(null);
 	}
 
 	@Override
-	public List<Plato> buscarPlatosPorUsuario(Long idUsuario) {
-		return this.platoRepository.findByUsuarioIdUsuario(idUsuario);
+	public List<PlatoDto> buscarMisPlatos(Long idUsuario) {
+		return this.platoRepository.findByUsuarioIdUsuario(idUsuario).stream()
+				.map(plato -> PlatoDto.convertA(plato)).toList();
 	}
 
 	@Override
-	public List<Plato> buscarPlatosPublicados() {
-		return this.platoRepository.findByEstado("PUBLICADO");
+	public List<PlatoDto> buscarPlatosPublicados() {
+		return this.platoRepository.findByEstado("PUBLICADO").stream()
+				.map(plato -> PlatoDto.convertA(plato)).toList();
 	}
 
 	@Override
-	public List<Plato> buscarPlatosPublicadosPorNombre(String nombre) {
-		return this.platoRepository.findByEstadoAndNombreContainingIgnoreCase("PUBLICADO", nombre);
+	public List<PlatoDto> filtrarPlatosPublicadosPorNombre(String nombre) {
+		return this.platoRepository.findByEstadoAndNombreContainingIgnoreCase("PUBLICADO", nombre).stream()
+				.map(plato -> PlatoDto.convertA(plato)).toList();
+	}
+	
+	@Override
+	public List<PlatoDto> filtrarPlatosPublicadosPorIngrediente(String nombre) {
+		return this.platoRepository.findDistinctByEstadoAndIngredientesIngredienteNombreContainingIgnoreCase("PUBLICADO", nombre).stream()
+				.map(plato -> PlatoDto.convertA(plato)).toList();
+	}
+	
+	@Override
+	public List<PlatoDto> filtrarPlatosPublicadosPorUsuario(String nombre) {
+		return this.platoRepository.findByEstadoAndUsuarioUsernameContainingIgnoreCase("PUBLICADO", nombre).stream()
+				.map(plato -> PlatoDto.convertA(plato)).toList();
 	}
 
 	@Override
-	public Plato crearPlato(PlatoFormDto platoFormDto) {
+	@Transactional
+	public PlatoDto crearPlato(PlatoFormDto platoFormDto) {
 
 		if (!validarDatos(platoFormDto))
 			return null;
@@ -78,21 +102,35 @@ public class PlatoServiceImpl implements PlatoService {
 
 		Plato plato = Plato.builder().nombre(platoFormDto.nombre()).descripcion(platoFormDto.descripcion())
 				.imagenUrl(platoFormDto.imagenUrl()).tiempoPreparacion(platoFormDto.tiempoPreparacion())
-				.ingredientes(platoFormDto.ingredientes()).elaboracion(platoFormDto.elaboracion()).categoria(categoria)
+				.elaboracion(platoFormDto.elaboracion()).categoria(categoria)
 				.tipoCocina(tipoCocina).usuario(usuario).estado("OCULTO").fechaCreacion(LocalDateTime.now()).build();
 
+		for (IngredienteFormDto ingredienteForm : platoFormDto.ingredientes()) {
+			Ingrediente ingrediente = this.ingredienteRepository.findById(ingredienteForm.idIngrediente()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe el ingrediente"));
+			
+			PlatoIngrediente platoIngrediente = new PlatoIngrediente();
+			platoIngrediente.setPlato(plato);
+			platoIngrediente.setPlatoIngredienteId(new PlatoIngredienteId(plato.getIdPlato(), ingrediente.getIdIngrediente())); 
+			platoIngrediente.setIngrediente(ingrediente);
+			platoIngrediente.setCantidad(ingredienteForm.cantidad());
+			platoIngrediente.setUnidad(ingredienteForm.unidad());
+			
+			plato.getIngredientes().add(platoIngrediente);
+		}	
 		try {
-			return this.platoRepository.save(plato);
+			this.platoRepository.saveAndFlush(plato);
+			return PlatoDto.convertA(plato);
 		} catch (Exception e) {
 			log.error("No se ha podido guardar el plato: {}", e.getMessage());
-			return null;
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No se ha podido guardar el plato");
 		}
 	}
 
 	@Override
-	public Plato editarPlato(Long idPlato, PlatoFormDto platoFormDto) {
+	@Transactional
+	public PlatoDto editarPlato(Long idPlato, PlatoFormDto platoFormDto) {
 		Plato plato = this.platoRepository.findById(idPlato).orElse(null);
-		if (!validarDatos(platoFormDto) || plato == null) {
+		if (plato == null || !validarDatos(platoFormDto)) {
 			return null;
 		}
 
@@ -109,16 +147,33 @@ public class PlatoServiceImpl implements PlatoService {
 		plato.setDescripcion(platoFormDto.descripcion());
 		plato.setImagenUrl(platoFormDto.imagenUrl());
 		plato.setTiempoPreparacion(platoFormDto.tiempoPreparacion());
-		plato.setIngredientes(platoFormDto.ingredientes());
+		
+		plato.getIngredientes().clear();
+		this.platoRepository.flush();
+		
+		for (IngredienteFormDto ingredienteForm : platoFormDto.ingredientes()) {
+				Ingrediente ingrediente = this.ingredienteRepository.findById(ingredienteForm.idIngrediente()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe el ingrediente"));
+		
+				PlatoIngrediente platoIngrediente = new PlatoIngrediente();
+				platoIngrediente.setPlato(plato);
+				platoIngrediente.setPlatoIngredienteId(new PlatoIngredienteId(plato.getIdPlato(), ingrediente.getIdIngrediente())); 
+				platoIngrediente.setIngrediente(ingrediente);
+				platoIngrediente.setCantidad(ingredienteForm.cantidad());
+				platoIngrediente.setUnidad(ingredienteForm.unidad());
+				
+				plato.getIngredientes().add(platoIngrediente);
+			}		
+		
 		plato.setElaboracion(platoFormDto.elaboracion());
 		plato.setCategoria(categoria);
 		plato.setTipoCocina(tipoCocina);
 
 		try {
-			return this.platoRepository.save(plato);
+			this.platoRepository.saveAndFlush(plato);
+			return PlatoDto.convertA(plato);
 		} catch (Exception e) {
 			log.error("No se ha podido editar el plato: {}", e.getMessage());
-			return null;
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No se ha podido editar el plato");
 		}
 	}
 
@@ -133,7 +188,7 @@ public class PlatoServiceImpl implements PlatoService {
 	}
 
 	@Override
-	public Plato moderarEstadoPlato(Long idPlato, String estado) {
+	public PlatoDto moderarEstadoPlato(Long idPlato, String estado) {
 		
 		if (!"PUBLICADO".equals(estado) && !"OCULTO".equals(estado)) {
 			return null;
@@ -144,7 +199,13 @@ public class PlatoServiceImpl implements PlatoService {
 			return null;
 		}
 		plato.setEstado(estado);
-		return this.platoRepository.save(plato);
+		try {
+			this.platoRepository.save(plato);
+			return PlatoDto.convertA(plato);
+		} catch (Exception e) {
+			log.error("No se ha podido modificar el estado del plato: {}", e.getMessage());
+			return null;
+		}
 	}
 
 	private boolean validarDatos(PlatoFormDto platoFormDto) {
@@ -156,7 +217,7 @@ public class PlatoServiceImpl implements PlatoService {
 			return false;
 		}
 
-		if (platoFormDto.ingredientes() == null || platoFormDto.ingredientes().isBlank()) {
+		if (platoFormDto.ingredientes() == null || platoFormDto.ingredientes().isEmpty()) {
 			return false;
 		}
 
