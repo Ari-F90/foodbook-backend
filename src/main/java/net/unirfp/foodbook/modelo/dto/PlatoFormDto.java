@@ -1,7 +1,8 @@
 package net.unirfp.foodbook.modelo.dto;
 
+import java.util.List;
 
 public record PlatoFormDto(String nombre, String descripcion, String imagenUrl, Integer tiempoPreparacion,
-		String ingredientes, String elaboracion, Long idUsuario,
+		List<IngredienteFormDto> ingredientes, String elaboracion, Long idUsuario,
 		Long idCategoria,  Long idTipoCocina) {
 }

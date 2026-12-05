@@ -13,5 +13,9 @@ public interface PlatoRepository extends JpaRepository<Plato, Long> {
 	List<Plato> findByEstado(String estado);
 
 	List<Plato> findByEstadoAndNombreContainingIgnoreCase(String estado, String nombre);
+	
+	List<Plato> findDistinctByEstadoAndIngredientesNombreContainingIgnoreCase(String estado, String nombre);
+	
+	List<Plato> findByEstadoAndUsuarioUsernameContainingIgnoreCase(String estado, String username);
 
 }

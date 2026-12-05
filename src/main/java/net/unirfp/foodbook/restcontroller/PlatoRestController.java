@@ -19,7 +19,6 @@ import net.unirfp.foodbook.modelo.dto.PlatoDto;
 import net.unirfp.foodbook.modelo.dto.PlatoFormDto;
 import net.unirfp.foodbook.modelo.entidades.Plato;
 import net.unirfp.foodbook.modelo.service.PlatoService;
-import net.unirfp.productos.modelo.entidades.Familia;
 
 @RestController
 @RequestMapping("/platos")
