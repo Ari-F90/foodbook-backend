@@ -2,26 +2,30 @@ package net.unirfp.foodbook.modelo.service;
 
 import java.util.List;
 
+import net.unirfp.foodbook.modelo.dto.PlatoDto;
 import net.unirfp.foodbook.modelo.dto.PlatoFormDto;
-import net.unirfp.foodbook.modelo.entidades.Plato;
 
 public interface PlatoService {
 
-	List<Plato> buscarPlatos();
+	List<PlatoDto> buscarPlatos();
 
-	Plato buscarPlato(Long idPlato);
+	PlatoDto buscarPlato(Long idPlato);
 
-	List<Plato> buscarPlatosPorUsuario(Long idUsuario);
+	List<PlatoDto> buscarMisPlatos(Long idUsuario);
 
-	List<Plato> buscarPlatosPublicados();
+	List<PlatoDto> buscarPlatosPublicados();
 
-	List<Plato> buscarPlatosPublicadosPorNombre(String nombre);
+	List<PlatoDto> filtrarPlatosPublicadosPorNombre(String nombre);
+	
+	List<PlatoDto> filtrarPlatosPublicadosPorIngrediente(String nombre);
+	
+	List<PlatoDto> filtrarPlatosPublicadosPorUsuario(String username);
 
-	Plato crearPlato(PlatoFormDto platoFormDto);
+	PlatoDto crearPlato(PlatoFormDto platoFormDto);
 
-	Plato editarPlato(Long idPlato, PlatoFormDto platoFormDto);
+	PlatoDto editarPlato(Long idPlato, PlatoFormDto platoFormDto);
 
 	boolean borrarPlato(Long idPlato);
 
-	Plato moderarEstadoPlato(Long idPlato, String estado);
+	PlatoDto moderarEstadoPlato(Long idPlato, String estado);
 }

@@ -11,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import lombok.extern.slf4j.Slf4j;
 import net.unirfp.foodbook.modelo.dto.IngredienteFormDto;
+import net.unirfp.foodbook.modelo.dto.PlatoDto;
 import net.unirfp.foodbook.modelo.dto.PlatoFormDto;
 import net.unirfp.foodbook.modelo.entidades.Categoria;
 import net.unirfp.foodbook.modelo.entidades.Ingrediente;
@@ -45,33 +46,48 @@ public class PlatoServiceImpl implements PlatoService {
 	}
 
 	@Override
-	public List<Plato> buscarPlatos() {
-		return this.platoRepository.findAll();
+	public List<PlatoDto> buscarPlatos() {
+		return this.platoRepository.findAll().stream().map(plato -> PlatoDto.convertA(plato)).toList();
 	}
 
 	@Override
-	public Plato buscarPlato(Long idPlato) {
-		return this.platoRepository.findById(idPlato).orElse(null);
+	public PlatoDto buscarPlato(Long idPlato) {
+		return this.platoRepository.findById(idPlato).map(plato -> PlatoDto.convertA(plato)).orElse(null);
 	}
 
 	@Override
-	public List<Plato> buscarPlatosPorUsuario(Long idUsuario) {
-		return this.platoRepository.findByUsuarioIdUsuario(idUsuario);
+	public List<PlatoDto> buscarMisPlatos(Long idUsuario) {
+		return this.platoRepository.findByUsuarioIdUsuario(idUsuario).stream()
+				.map(plato -> PlatoDto.convertA(plato)).toList();
 	}
 
 	@Override
-	public List<Plato> buscarPlatosPublicados() {
-		return this.platoRepository.findByEstado("PUBLICADO");
+	public List<PlatoDto> buscarPlatosPublicados() {
+		return this.platoRepository.findByEstado("PUBLICADO").stream()
+				.map(plato -> PlatoDto.convertA(plato)).toList();
 	}
 
 	@Override
-	public List<Plato> buscarPlatosPublicadosPorNombre(String nombre) {
-		return this.platoRepository.findByEstadoAndNombreContainingIgnoreCase("PUBLICADO", nombre);
+	public List<PlatoDto> filtrarPlatosPublicadosPorNombre(String nombre) {
+		return this.platoRepository.findByEstadoAndNombreContainingIgnoreCase("PUBLICADO", nombre).stream()
+				.map(plato -> PlatoDto.convertA(plato)).toList();
+	}
+	
+	@Override
+	public List<PlatoDto> filtrarPlatosPublicadosPorIngrediente(String nombre) {
+		return this.platoRepository.findDistinctByEstadoAndIngredientesIngredienteNombreContainingIgnoreCase("PUBLICADO", nombre).stream()
+				.map(plato -> PlatoDto.convertA(plato)).toList();
+	}
+	
+	@Override
+	public List<PlatoDto> filtrarPlatosPublicadosPorUsuario(String nombre) {
+		return this.platoRepository.findByEstadoAndUsuarioUsernameContainingIgnoreCase("PUBLICADO", nombre).stream()
+				.map(plato -> PlatoDto.convertA(plato)).toList();
 	}
 
 	@Override
 	@Transactional
-	public Plato crearPlato(PlatoFormDto platoFormDto) {
+	public PlatoDto crearPlato(PlatoFormDto platoFormDto) {
 
 		if (!validarDatos(platoFormDto))
 			return null;
@@ -102,7 +118,8 @@ public class PlatoServiceImpl implements PlatoService {
 			plato.getIngredientes().add(platoIngrediente);
 		}	
 		try {
-			return this.platoRepository.saveAndFlush(plato);
+			this.platoRepository.saveAndFlush(plato);
+			return PlatoDto.convertA(plato);
 		} catch (Exception e) {
 			log.error("No se ha podido guardar el plato: {}", e.getMessage());
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No se ha podido guardar el plato");
@@ -111,7 +128,7 @@ public class PlatoServiceImpl implements PlatoService {
 
 	@Override
 	@Transactional
-	public Plato editarPlato(Long idPlato, PlatoFormDto platoFormDto) {
+	public PlatoDto editarPlato(Long idPlato, PlatoFormDto platoFormDto) {
 		Plato plato = this.platoRepository.findById(idPlato).orElse(null);
 		if (plato == null || !validarDatos(platoFormDto)) {
 			return null;
@@ -152,7 +169,8 @@ public class PlatoServiceImpl implements PlatoService {
 		plato.setTipoCocina(tipoCocina);
 
 		try {
-			return this.platoRepository.saveAndFlush(plato);
+			this.platoRepository.saveAndFlush(plato);
+			return PlatoDto.convertA(plato);
 		} catch (Exception e) {
 			log.error("No se ha podido editar el plato: {}", e.getMessage());
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No se ha podido editar el plato");
@@ -170,7 +188,7 @@ public class PlatoServiceImpl implements PlatoService {
 	}
 
 	@Override
-	public Plato moderarEstadoPlato(Long idPlato, String estado) {
+	public PlatoDto moderarEstadoPlato(Long idPlato, String estado) {
 		
 		if (!"PUBLICADO".equals(estado) && !"OCULTO".equals(estado)) {
 			return null;
@@ -182,7 +200,8 @@ public class PlatoServiceImpl implements PlatoService {
 		}
 		plato.setEstado(estado);
 		try {
-			return this.platoRepository.save(plato);
+			this.platoRepository.save(plato);
+			return PlatoDto.convertA(plato);
 		} catch (Exception e) {
 			log.error("No se ha podido modificar el estado del plato: {}", e.getMessage());
 			return null;

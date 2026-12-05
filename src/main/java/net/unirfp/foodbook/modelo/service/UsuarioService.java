@@ -2,12 +2,12 @@ package net.unirfp.foodbook.modelo.service;
 
 import java.util.List;
 
-import net.unirfp.foodbook.modelo.entidades.Usuario;
+import net.unirfp.foodbook.modelo.dto.UsuarioDto;
 
 public interface UsuarioService {
 
-	List<Usuario> buscarUsuarios();
+	List<UsuarioDto> buscarUsuarios();
 
-	Usuario buscarUsuario(Long idUsuario);
+	UsuarioDto buscarUsuario(Long idUsuario);
 
 }
