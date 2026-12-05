@@ -24,6 +24,8 @@ import lombok.NoArgsConstructor;
 @Table(name = "FAVORITOS")
 public class Favorito implements Serializable {
 
+	private static final long serialVersionUID = 1L;
+	
 	@EmbeddedId
 	private FavoritoId favoritoId;
 	

@@ -33,7 +33,7 @@ public class FavoritoRestController {
 		return new ResponseEntity<List<PlatoDto>>(favoritos, HttpStatusCode.valueOf(200));
 	}
 
-	@PostMapping("/guardar/{idUsuario}/{idPlato}")
+	@PostMapping("/{idUsuario}/{idPlato}")
 	public ResponseEntity<?> guardarFavorito(@PathVariable Long idUsuario, @PathVariable Long idPlato) {
 		PlatoDto platoDto = this.favoritoService.guardarFavorito(idUsuario, idPlato);
 		if (platoDto != null) {
@@ -43,7 +43,7 @@ public class FavoritoRestController {
 		}
 	}
 	
-	@DeleteMapping("/eliminar/{idUsuario}/{idPlato}")
+	@DeleteMapping("/{idUsuario}/{idPlato}")
 	public ResponseEntity<String> eliminarFavorito(@PathVariable Long idUsuario, @PathVariable Long idPlato) {
 		boolean borradoOk = this.favoritoService.eliminarFavorito(idUsuario, idPlato);
 		if (borradoOk) {
