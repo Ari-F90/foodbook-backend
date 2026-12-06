@@ -12,4 +12,6 @@ public interface ComentarioService {
 	ComentarioDto crearComentario(ComentarioFormDto comentarioFormDto);
 	
 	boolean borrarComentario(Long idComentario);
+	
+	List<ComentarioDto> buscarComentarios();
 }

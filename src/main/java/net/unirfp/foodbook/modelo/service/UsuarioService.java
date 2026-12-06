@@ -10,4 +10,8 @@ public interface UsuarioService {
 
 	UsuarioDto buscarUsuario(Long idUsuario);
 
+	UsuarioDto agregarRol(Long idUsuario, Long idRol);
+
+	UsuarioDto quitarRol(Long idUsuario, Long idRol);
+
 }
