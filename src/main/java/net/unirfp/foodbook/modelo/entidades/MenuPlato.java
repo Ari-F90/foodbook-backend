@@ -1,7 +1,6 @@
 package net.unirfp.foodbook.modelo.entidades;
 
 import java.io.Serializable;
-import java.math.BigDecimal;
 
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
