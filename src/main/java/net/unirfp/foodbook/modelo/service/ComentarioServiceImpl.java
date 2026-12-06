@@ -76,4 +76,10 @@ public class ComentarioServiceImpl implements ComentarioService {
 
 		return false;
 	}
+
+	@Override
+	public List<ComentarioDto> buscarComentarios() {
+		return this.comentarioRepository.findAllByOrderByFechaDesc().stream().map(comentario -> ComentarioDto.convertA(comentario))
+				.toList();
+	}
 }

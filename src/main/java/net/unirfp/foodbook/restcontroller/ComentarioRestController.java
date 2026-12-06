@@ -53,4 +53,10 @@ public class ComentarioRestController {
 			return new ResponseEntity<String>("No existe el comentario", HttpStatusCode.valueOf(404));
 		}
 	}
+	
+	@GetMapping
+	public ResponseEntity<List<ComentarioDto>> buscarComentarios() {
+		List<ComentarioDto> comentarios = this.comentarioService.buscarComentarios();
+		return new ResponseEntity<List<ComentarioDto>>(comentarios, HttpStatusCode.valueOf(200));
+	}
 }
