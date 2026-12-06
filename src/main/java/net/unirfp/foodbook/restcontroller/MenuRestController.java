@@ -45,7 +45,7 @@ public class MenuRestController {
 			@RequestBody MenuPlatoFormDto menuPlatoFormDto) {
 		MenuPlatoDto menuPlatoDto = this.menuService.agregarPlatoAMenu(idMenu, menuPlatoFormDto);
 		if (menuPlatoDto != null) {
-			return new ResponseEntity<MenuPlatoDto>(menuPlatoDto, HttpStatusCode.valueOf(201));
+			return new ResponseEntity<MenuPlatoDto>(menuPlatoDto, HttpStatusCode.valueOf(200));
 		} else {
 			return new ResponseEntity<String>("No se ha podido agregar el plato al menu", HttpStatusCode.valueOf(400));
 		}
