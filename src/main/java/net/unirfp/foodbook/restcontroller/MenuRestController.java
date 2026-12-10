@@ -1,6 +1,7 @@
 package net.unirfp.foodbook.restcontroller;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatusCode;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import net.unirfp.foodbook.modelo.dto.ItemListaCompraDto;
 import net.unirfp.foodbook.modelo.dto.MenuDto;
 import net.unirfp.foodbook.modelo.dto.MenuPlatoDto;
 import net.unirfp.foodbook.modelo.dto.MenuPlatoFormDto;
@@ -60,5 +62,14 @@ public class MenuRestController {
 		} else {
 			return new ResponseEntity<String>("No existe el plato en el menu", HttpStatusCode.valueOf(404));
 		}
+	}
+	
+	@GetMapping("/{idMenu}/lista-compra")
+	public ResponseEntity<?> generarListaCompra(@PathVariable Long idMenu) {
+		List<ItemListaCompraDto> lista = this.menuService.generarListaCompra(idMenu);
+		if (lista != null) {
+			return new ResponseEntity<List<ItemListaCompraDto>>(lista, HttpStatusCode.valueOf(200));
+		}
+		return new ResponseEntity<String>("Menú no encontrado", HttpStatusCode.valueOf(404));
 	}
 }
