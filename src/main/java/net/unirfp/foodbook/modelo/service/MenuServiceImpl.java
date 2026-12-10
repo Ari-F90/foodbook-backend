@@ -3,17 +3,25 @@ package net.unirfp.foodbook.modelo.service;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import lombok.extern.slf4j.Slf4j;
+import net.unirfp.foodbook.modelo.dto.ItemListaCompraDto;
 import net.unirfp.foodbook.modelo.dto.MenuDto;
 import net.unirfp.foodbook.modelo.dto.MenuPlatoDto;
 import net.unirfp.foodbook.modelo.dto.MenuPlatoFormDto;
+import net.unirfp.foodbook.modelo.entidades.Ingrediente;
 import net.unirfp.foodbook.modelo.entidades.Menu;
 import net.unirfp.foodbook.modelo.entidades.MenuPlato;
 import net.unirfp.foodbook.modelo.entidades.MenuPlatoId;
 import net.unirfp.foodbook.modelo.entidades.Plato;
+import net.unirfp.foodbook.modelo.entidades.PlatoIngrediente;
 import net.unirfp.foodbook.modelo.entidades.Usuario;
 import net.unirfp.foodbook.modelo.repository.MenuPlatoRepository;
 import net.unirfp.foodbook.modelo.repository.MenuRepository;
@@ -102,5 +110,34 @@ public class MenuServiceImpl implements MenuService {
 		}
 		this.menuPlatoRepository.delete(menuPlato);
 		return true;
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<ItemListaCompraDto> generarListaCompra(Long idMenu) {
+		Menu menu = this.menuRepository.findById(idMenu).orElse(null);
+		if (menu == null) {
+			return null;
+		}
+
+		Map<String, ItemListaCompraDto> mapaLista = new TreeMap<>();
+		for (MenuPlato mPlato : menu.getPlatos()) {
+			for (PlatoIngrediente pIngrediente : mPlato.getPlato().getIngredientes()) {
+				Ingrediente ingrediente = pIngrediente.getIngrediente();
+				if (ingrediente.getBasico())
+					continue;
+
+				String clave = ingrediente.getNombre() + "-" + pIngrediente.getUnidad();
+				ItemListaCompraDto objetoLista = mapaLista.get(clave);
+				if (objetoLista == null) {
+					mapaLista.put(clave, new ItemListaCompraDto(ingrediente.getNombre(), pIngrediente.getCantidad(),
+							pIngrediente.getUnidad()));
+				} else if (objetoLista.cantidad() != null && pIngrediente.getCantidad() != null) {
+					mapaLista.put(clave, new ItemListaCompraDto(ingrediente.getNombre(),
+							objetoLista.cantidad().add(pIngrediente.getCantidad()), pIngrediente.getUnidad()));
+				}
+			}
+		}
+		return new ArrayList<>(mapaLista.values());
 	}
 }
