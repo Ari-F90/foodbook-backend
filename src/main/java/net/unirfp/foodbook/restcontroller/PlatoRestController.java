@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import net.unirfp.foodbook.modelo.dto.PlatoDto;
 import net.unirfp.foodbook.modelo.dto.PlatoFormDto;
+import net.unirfp.foodbook.modelo.dto.QueCocinoDto;
+import net.unirfp.foodbook.modelo.dto.QueCocinoFormDto;
 import net.unirfp.foodbook.modelo.service.PlatoService;
 
 @RestController
@@ -114,5 +116,13 @@ public class PlatoRestController {
 			return new ResponseEntity<String>("Error al modificar el estado", HttpStatusCode.valueOf(400));
 		}
 	}
-
+	
+	@PostMapping("/que-cocino")
+	public ResponseEntity<?> queCocinoHoy(@RequestBody QueCocinoFormDto queCocinoFormDto) {
+		List<QueCocinoDto> listaQueCocinoDto = this.platoService.queCocinoHoy(queCocinoFormDto);
+		if (listaQueCocinoDto != null) {
+			return new ResponseEntity<List<QueCocinoDto>>(listaQueCocinoDto, HttpStatusCode.valueOf(200));
+		}
+		return new ResponseEntity<String>("Hay que enviar al menos un ingrediente", HttpStatusCode.valueOf(400));
+	}
 }
