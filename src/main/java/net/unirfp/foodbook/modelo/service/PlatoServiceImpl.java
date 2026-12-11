@@ -1,6 +1,7 @@
 package net.unirfp.foodbook.modelo.service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,8 @@ import lombok.extern.slf4j.Slf4j;
 import net.unirfp.foodbook.modelo.dto.IngredienteFormDto;
 import net.unirfp.foodbook.modelo.dto.PlatoDto;
 import net.unirfp.foodbook.modelo.dto.PlatoFormDto;
+import net.unirfp.foodbook.modelo.dto.QueCocinoDto;
+import net.unirfp.foodbook.modelo.dto.QueCocinoFormDto;
 import net.unirfp.foodbook.modelo.entidades.Categoria;
 import net.unirfp.foodbook.modelo.entidades.Ingrediente;
 import net.unirfp.foodbook.modelo.entidades.Plato;
@@ -231,5 +234,45 @@ public class PlatoServiceImpl implements PlatoService {
 		}
 
 		return true;
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public List<QueCocinoDto> queCocinoHoy(QueCocinoFormDto queCocinoFormDto){
+		if (queCocinoFormDto.idsIngredientes() == null || queCocinoFormDto.idsIngredientes().isEmpty()) {
+			return null;
+		}
+		
+		List<QueCocinoDto> listaQueCocinoDto = new ArrayList<>();
+		List<Plato> platosPublicados = this.platoRepository.findByEstado("PUBLICADO");
+		
+		for (Plato plato : platosPublicados) {
+			int ingredientesTengo = 0;
+			int ingredientesNecesarios = 0;
+			
+			List<String> ingredientesFaltan = new ArrayList<>();
+			
+			for (PlatoIngrediente pIngrediente: plato.getIngredientes()) {
+				Ingrediente ingrediente = pIngrediente.getIngrediente();
+				
+				if (ingrediente.getBasico()) continue;
+				ingredientesNecesarios ++;
+				
+				if (queCocinoFormDto.idsIngredientes().contains(ingrediente.getIdIngrediente())) {
+					ingredientesTengo++;
+				} else {
+					ingredientesFaltan.add(ingrediente.getNombre());
+				}
+			}
+			
+			if (ingredientesTengo == 0 || ingredientesNecesarios == 0) continue;
+			
+			int porcentaje = ingredientesTengo * 100 / ingredientesNecesarios;
+					
+			listaQueCocinoDto.add(new QueCocinoDto(PlatoDto.convertA(plato), porcentaje, ingredientesFaltan));
+		}
+		
+		listaQueCocinoDto.sort((a,b) -> b.porcentaje() - a.porcentaje());
+		return listaQueCocinoDto;
 	}
 }

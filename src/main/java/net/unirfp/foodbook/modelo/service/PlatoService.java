@@ -4,6 +4,8 @@ import java.util.List;
 
 import net.unirfp.foodbook.modelo.dto.PlatoDto;
 import net.unirfp.foodbook.modelo.dto.PlatoFormDto;
+import net.unirfp.foodbook.modelo.dto.QueCocinoDto;
+import net.unirfp.foodbook.modelo.dto.QueCocinoFormDto;
 
 public interface PlatoService {
 
@@ -28,4 +30,6 @@ public interface PlatoService {
 	boolean borrarPlato(Long idPlato);
 
 	PlatoDto moderarEstadoPlato(Long idPlato, String estado);
+	
+	List<QueCocinoDto> queCocinoHoy(QueCocinoFormDto queCocinoFormDto);
 }
